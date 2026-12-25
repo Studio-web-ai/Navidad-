@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feliz Navidad</title>
+<meta name="claude:search" content="Animación de Feliz Navidad con fuegos artificiales sobre un cielo nocturno con nieve. Toca la pantalla para lanzar más cohetes. Tarjeta navideña animada.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050816}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;pointer-events:none;text-align:center;font:400 clamp(64px,19vw,150px)/1.1 'Great Vibes',cursive;color:#ffe9a8;text-shadow:0 0 12px #ffb300,0 0 32px #ff3d3d}
+p{position:fixed;bottom:24px;left:0;right:0;text-align:center;margin:0;color:#aab;font:14px sans-serif;pointer-events:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c"></canvas>
+<h1><span>Feliz</span><span>Navidad</span></h1>
+<p>Toca la pantalla para lanzar más 🎆</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,rockets=[],sparks=[],snow=[],last=0;
+function size(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+snow=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.5,v:Math.random()*.6+.3}))}
+addEventListener('resize',size);size();
+function launch(tx,ty){rockets.push({x:tx,y:H,ty,h:Math.random()*360})}
+function boom(r){for(let i=0;i<110;i++){const a=Math.random()*6.283,s=Math.sqrt(Math.random())*6;
+sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,h:r.h+Math.random()*30})}}
+c.addEventListener('pointerdown',e=>launch(e.clientX,e.clientY));
+function frame(t){
+x.globalCompositeOperation='source-over';x.fillStyle='rgba(5,8,22,.22)';x.fillRect(0,0,W,H);
+x.fillStyle='rgba(255,255,255,.7)';
+for(const f of snow){f.y+=f.v;f.x+=Math.sin((t+f.r*900)/900)*.3;if(f.y>H)f.y=0;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+x.globalCompositeOperation='lighter';
+if(t-last>550){last=t;launch(W*(.1+Math.random()*.8),H*(.08+Math.random()*.45))}
+rockets=rockets.filter(r=>{r.y-=Math.max(5,H/80);x.fillStyle=`hsl(${r.h},100%,75%)`;x.fillRect(r.x-1.5,r.y,3,10);if(r.y<=r.ty){boom(r);return false}return true});
+sparks=sparks.filter(s=>{s.x+=s.vx;s.y+=s.vy;s.vx*=.965;s.vy=s.vy*.965+.06;s.life-=.012;
+x.fillStyle=`hsla(${s.h},100%,65%,${Math.max(s.life,0)})`;x.beginPath();x.arc(s.x,s.y,2,0,7);x.fill();return s.life>0});
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
